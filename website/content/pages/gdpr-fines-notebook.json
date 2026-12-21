@@ -1,0 +1,20 @@
+{
+  "type": "notebook",
+  "path": "ch2/gdpr_fines_notebook.html",
+  "chapter": "02",
+  "kicker": "Runnable notebook",
+  "title": "Exploring GDPR enforcement",
+  "lede": "The notebook behind the Chapter 2 figures: GDPR fines by country, by country and year, and by type of violation. Run it in this browser, change the code, and redraw the figures.",
+  "notebook": "ch2/data_analysis/ch2_figures.ipynb",
+  "files": [
+    "ch2/data_analysis/gdpr_fines_summary_21_Jan_2026_v2.xlsx - figure.csv"
+  ],
+  "packages": [
+    "pandas",
+    "numpy",
+    "matplotlib"
+  ],
+  "pip": [
+    "seaborn"
+  ]
+}

@@ -279,6 +279,7 @@ p { margin: 0; text-wrap: pretty; }
 .page-facts { display: grid; gap: 16px; min-width: 220px; padding-left: 32px; border-left: 1px solid var(--line-strong); }
 .page-facts div { display: grid; gap: 4px; min-width: 0; align-content: start; }
 .page-facts b { font: 500 26px/1 var(--display); color: var(--ink); overflow-wrap: anywhere; }
+.page-facts .fact-note { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); max-width: 30ch; }
 
 /* ---------- Guide layout ---------- */
 .guide { display: grid; grid-template-columns: 260px 1fr; gap: 72px; padding: 64px 0 120px; }

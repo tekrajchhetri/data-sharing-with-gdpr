@@ -1,0 +1,14 @@
+{
+  "type": "notebook",
+  "path": "ch6/interoperability_notebook.html",
+  "chapter": "06",
+  "kicker": "Runnable notebook",
+  "title": "Making systems work together",
+  "lede": "Two companies with different internal data models exchange personal data through an agreed JSON Schema. Run the Chapter 6 interoperability notebook in this browser and try changing a record so that it fails validation.",
+  "notebook": "ch6/interoperability/technical_interoperability.ipynb",
+  "packages": [
+    "pandas",
+    "pyarrow",
+    "jsonschema"
+  ]
+}

@@ -2,7 +2,7 @@
 
 All pages share one layout (header, footer, stylesheet), so the site stays consistent:
 - content/site.json      chapters (one page each under chapters/), resource cards, authors
-- content/pages/*.json   companion pages ("guide", "figure" or "app" type), one file per page
+- content/pages/*.json   companion pages ("guide", "figure", "app" or "notebook" type), one file per page
 - templates/             shared layout and page copy
 - static/                stylesheet, scripts, images; copied to the output as-is
 """
@@ -231,12 +231,136 @@ def figure(p, root):
 def app(p, root):
     """An interactive page: shared hero, then an HTML fragment with its own stylesheet and script."""
     facts = ''.join(f'<div><span class="small-caps">{e(f["label"])}</span><b>{e(f["value"])}</b>'
-                    + (f'<span class="dm-engine" id="{e(f["note_id"])}">{e(f["note"])}</span>' if f.get('note_id') else '') + '</div>'
+                    + (f'<span class="fact-note" id="{e(f["note_id"])}">{e(f["note"])}</span>' if f.get('note_id') else '') + '</div>'
                     for f in p.get('facts', []))
     body = (ROOT / 'content/pages' / p['body']).read_text()
     styles = p['style'] if isinstance(p['style'], list) else [p['style']]
     links = ''.join(f'<link rel="stylesheet" href="{e(href)}">' for href in styles)
     return page_hero(p, root, facts) + links + body
+
+
+# ---------- Notebooks ----------
+REPO = ROOT.parent
+GITHUB = 'https://github.com/tekrajchhetri/data-sharing-with-gdpr/blob/master/'
+
+
+def inline_md(text):
+    """Inline Markdown: code, bold, italics, links. Escapes everything else."""
+    parts = re.split(r'(`[^`]+`)', text)
+    out = ''
+    for part in parts:
+        if part.startswith('`') and part.endswith('`') and len(part) > 1:
+            out += f'<code>{e(part[1:-1])}</code>'
+            continue
+        part = e(part)
+        part = re.sub(r'\[([^\]]+)\]\((https?://[^)\s]+)\)', r'<a href="\2">\1</a>', part)
+        part = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', part)
+        part = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', part)
+        out += part
+    return out
+
+
+def markdown(src):
+    """The Markdown that notebook text cells use: headings, paragraphs, lists, fenced code."""
+    html, para, items, fence = [], [], [], None
+    def flush():
+        nonlocal para, items
+        if para:
+            html.append(f'<p>{inline_md(" ".join(para))}</p>'); para = []
+        if items:
+            tag = items[0][0]
+            html.append(f'<{tag}>' + ''.join(f'<li>{inline_md(t)}</li>' for _, t in items) + f'</{tag}>'); items = []
+    for line in src.splitlines():
+        if fence is not None:
+            if line.strip().startswith('```'):
+                html.append(f'<pre><code>{e(chr(10).join(fence))}</code></pre>'); fence = None
+            else:
+                fence.append(line)
+            continue
+        if line.strip().startswith('```'):
+            flush(); fence = []
+        elif m := re.match(r'(#{1,4})\s+(.*)', line):
+            flush(); level = min(len(m.group(1)) + 1, 5)
+            html.append(f'<h{level}>{inline_md(m.group(2).strip())}</h{level}>')
+        elif m := re.match(r'\s*[-*]\s+(.*)', line):
+            if para: flush()
+            items.append(('ul', m.group(1)))
+        elif m := re.match(r'\s*\d+[.)]\s+(.*)', line):
+            if para: flush()
+            items.append(('ol', m.group(1)))
+        elif not line.strip():
+            flush()
+        else:
+            if items: flush()
+            para.append(line.strip())
+    flush()
+    return ''.join(html)
+
+
+ANSI = re.compile(r'\x1b\[[0-9;]*m')
+
+
+def saved_outputs(cell):
+    """A code cell's outputs as saved in the .ipynb, so the page reads well before anything runs."""
+    out = ''
+    for o in cell.get('outputs', []):
+        kind = o['output_type']
+        if kind == 'stream':
+            out += f'<pre class="nb-stream{" nb-stderr" if o.get("name") == "stderr" else ""}">{e("".join(o["text"]))}</pre>'
+        elif kind in ('display_data', 'execute_result'):
+            data = o.get('data', {})
+            if 'image/png' in data:
+                png = data['image/png'] if isinstance(data['image/png'], str) else ''.join(data['image/png'])
+                out += f'<img class="nb-img" alt="Figure produced by this cell" src="data:image/png;base64,{png.strip()}">'
+            elif 'text/html' in data:
+                out += f'<div class="nb-html">{"".join(data["text/html"])}</div>'
+            elif 'text/plain' in data:
+                out += f'<pre class="nb-text">{e("".join(data["text/plain"]))}</pre>'
+        elif kind == 'error':
+            out += f'<pre class="nb-error">{e(ANSI.sub("", chr(10).join(o.get("traceback", [])) or o.get("evalue", "")))}</pre>'
+    return out
+
+
+def notebook(p, root):
+    nb = json.loads((REPO / p['notebook']).read_text())
+    page_dir = (SITE / p['path']).parent
+    # The notebook itself (for download) and the data files it reads, next to the page.
+    files_dir = page_dir / 'notebook-files'
+    files_dir.mkdir(parents=True, exist_ok=True)
+    nb_name = Path(p['notebook']).name
+    shutil.copyfile(REPO / p['notebook'], files_dir / nb_name)
+    data_files = []
+    for f in p.get('files', []):
+        shutil.copyfile(REPO / f, files_dir / Path(f).name)
+        data_files.append(Path(f).name)
+    cells, n_code = '', 0
+    for cell in nb['cells']:
+        src = ''.join(cell['source'])
+        if not src.strip():
+            continue
+        if cell['cell_type'] == 'markdown':
+            cells += f'<div class="nb-md">{markdown(src)}</div>'
+        elif cell['cell_type'] == 'code':
+            n_code += 1
+            saved = saved_outputs(cell)
+            cells += (f'<div class="nb-cell"><div class="nb-head"><span class="nb-prompt">In [&nbsp;]</span>'
+                      f'<button class="nb-run" type="button" aria-label="Run cell {n_code}">Run</button></div>'
+                      f'<div class="nb-editor"><pre class="nb-hl" aria-hidden="true"></pre>'
+                      f'<textarea class="nb-code" spellcheck="false" autocapitalize="off" aria-label="Code cell {n_code}">{e(src)}</textarea></div>'
+                      f'<div class="nb-out{" nb-saved" if saved else ""}">{saved}</div></div>')
+    config = {'packages': p.get('packages', []), 'pip': p.get('pip', []),
+              'files': [f'notebook-files/{f}' for f in data_files]}
+    facts = (f'<div><span class="small-caps">Code cells</span><b>{n_code}</b></div>'
+             f'<div><span class="small-caps">Runs on</span><b>Python in this browser</b><span class="fact-note" id="nbState">Not started. Nothing is installed or sent anywhere.</span></div>')
+    toolbar = (f'<div class="nb-bar"><div class="nb-actions"><button class="button" type="button" id="nbRunAll">Run all cells</button>'
+               f'<button class="button ghost" type="button" id="nbRestart" disabled>Restart Python</button></div>'
+               f'<p class="nb-status" id="nbStatus" aria-live="polite">Saved outputs are shown. Run a cell to execute it here; you can edit the code first.</p>'
+               f'<div class="nb-links"><a class="arrow-link" href="notebook-files/{e(nb_name)}" download>Download .ipynb <span aria-hidden="true">↓</span></a>'
+               f'<a class="arrow-link" href="{GITHUB}{e(p["notebook"])}">View on GitHub <span aria-hidden="true">↗</span></a></div></div>')
+    return (page_hero(p, root, facts) + f'<link rel="stylesheet" href="{root}assets/notebook.css">'
+            f'<div class="wrap nb" data-config="{e(json.dumps(config))}">{toolbar}<div class="nb-cells">{cells}</div>'
+            f'<p class="nb-foot">Python runs in this browser with <a href="https://pyodide.org/">Pyodide</a>. The first run downloads about 15–30 MB, which the browser then caches. '
+            f'Edits are not saved: reload the page to get the original code back.</p></div>')
 
 
 for source in sorted((ROOT / 'content/pages').glob('*.json')):
@@ -250,5 +374,8 @@ for source in sorted((ROOT / 'content/pages').glob('*.json')):
     elif p['type'] == 'app':
         render(p['path'], f'{p["title"]} · Data Sharing with GDPR', p['lede'], app(p, root), 'resource',
                f'<script type="module" src="{e(p["script"])}"></script>')
+    elif p['type'] == 'notebook':
+        render(p['path'], f'{p["title"]} · Data Sharing with GDPR', p['lede'], notebook(p, root), 'resource',
+               f'<script type="module" src="{root}assets/notebook.js"></script>')
     else:
         raise SystemExit(f'{source.name}: unknown page type {p["type"]!r}')

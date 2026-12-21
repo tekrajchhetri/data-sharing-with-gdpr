@@ -6,7 +6,6 @@
 .dm button, .dm input, .dm select, .dm textarea { font: inherit; color: inherit; }
 .dm :focus-visible { outline-offset: 2px; }
 .dm .desk h3 { text-wrap: balance; }
-.dm-engine { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); max-width: 30ch; }
 @media (prefers-reduced-motion: reduce) { .dm *, .dm *::before, .dm *::after { animation: none !important; transition: none !important; } }
 .dm .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; padding-bottom: 8px; }
 @media (max-width: 900px) { .dm .desk { grid-template-columns: minmax(0, 1fr); } }

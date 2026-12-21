@@ -35,7 +35,11 @@
           "url": "ch2/gdpr_principles.html"
         },
         {
-          "label": "Analysis notebook and figures",
+          "label": "Runnable analysis notebook",
+          "url": "ch2/gdpr_fines_notebook.html"
+        },
+        {
+          "label": "Notebook, data and figures on GitHub",
           "url": "https://github.com/tekrajchhetri/data-sharing-with-gdpr/tree/master/ch2/data_analysis"
         }
       ]
@@ -94,7 +98,11 @@
           "url": "https://github.com/tekrajchhetri/data-sharing-with-gdpr/tree/master/ch6/hybrid_encryption"
         },
         {
-          "label": "Interoperability notebook",
+          "label": "Runnable interoperability notebook",
+          "url": "ch6/interoperability_notebook.html"
+        },
+        {
+          "label": "Interoperability notebook on GitHub",
           "url": "https://github.com/tekrajchhetri/data-sharing-with-gdpr/blob/master/ch6/interoperability/technical_interoperability.ipynb"
         }
       ]
@@ -156,11 +164,11 @@
     },
     {
       "chapter": "02",
-      "type": "NOTEBOOK & DATA",
+      "type": "RUNNABLE NOTEBOOK",
       "title": "Exploring GDPR enforcement",
-      "description": "Access the analysis notebook, source data, and figures in the book repository.",
-      "url": "https://github.com/tekrajchhetri/data-sharing-with-gdpr/tree/master/ch2/data_analysis",
-      "action": "View on GitHub"
+      "description": "Run the analysis notebook in your browser and redraw the GDPR fines figures.",
+      "url": "ch2/gdpr_fines_notebook.html",
+      "action": "Open the notebook"
     },
     {
       "chapter": "06",
@@ -188,11 +196,11 @@
     },
     {
       "chapter": "06",
-      "type": "JUPYTER NOTEBOOK",
+      "type": "RUNNABLE NOTEBOOK",
       "title": "Making systems work together",
-      "description": "Work through the technical interoperability notebook accompanying Chapter 6.",
-      "url": "https://github.com/tekrajchhetri/data-sharing-with-gdpr/blob/master/ch6/interoperability/technical_interoperability.ipynb",
-      "action": "View on GitHub"
+      "description": "Run the technical interoperability notebook for Chapter 6 in your browser.",
+      "url": "ch6/interoperability_notebook.html",
+      "action": "Open the notebook"
     }
   ],
   "authors": [
