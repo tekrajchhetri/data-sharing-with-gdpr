@@ -1,0 +1,185 @@
+<div class="wrap dm">
+  <div class="desk">
+
+    <!-- ======================= the paper form ======================= -->
+    <form class="sheet" id="form" autocomplete="off">
+      <div class="sheet-head">
+        <div>
+          <h2>Customer support request</h2>
+          <div class="sub">To be completed by the customer. Example data is synthetic.</div>
+        </div>
+        <div class="formno">FORM CS-1</div>
+      </div>
+
+      <div class="dm-section">
+        <h3>1. Type of request <span>&nbsp;tick one</span></h3>
+        <div class="ticks" role="radiogroup" aria-label="Type of request">
+          <label class="tick"><input type="radio" name="ticket_type" id="t_technical" value="technical"> Technical fault</label>
+          <label class="tick"><input type="radio" name="ticket_type" id="t_delivery" value="delivery"> Delivery</label>
+          <label class="tick"><input type="radio" name="ticket_type" id="t_billing" value="billing" checked> Billing or refund</label>
+          <label class="tick"><input type="radio" name="ticket_type" id="t_account" value="account_recovery"> Account recovery</label>
+        </div>
+      </div>
+
+      <div class="dm-section">
+        <h3>2. Your details</h3>
+        <div class="boxes">
+          <div class="box wide"><label for="f_email">E-mail address</label><input id="f_email" type="text" value="maria.keller@example.org"></div>
+          <div class="box l"><label for="f_phone">Telephone</label><input id="f_phone" type="text" value="+43 660 555 0142"></div>
+          <div class="box"><label for="f_dob">Date of birth</label><input id="f_dob" type="text" value="1984-07-22"></div>
+          <div class="box wide"><label for="f_country">Country</label><input id="f_country" type="text" value="AT"></div>
+        </div>
+      </div>
+
+      <div class="dm-section">
+        <h3>3. Describe your request</h3>
+        <div class="ruled">
+          <label for="f_message">Message</label>
+          <textarea id="f_message" spellcheck="false">Hello, I am Maria Keller and I was charged twice for my March invoice. Please refund to IBAN AT61 1904 3002 3457 3201. You can reach me at maria.keller@example.org or +43 660 555 0142.</textarea>
+        </div>
+      </div>
+
+      <div class="office">
+        <h3>For office use: purpose of processing</h3>
+        <dl>
+          <dt>Purpose</dt><dd id="o_purpose"></dd>
+          <dt>Necessary fields</dt><dd id="o_fields"></dd>
+          <dt>Necessary in message</dt><dd id="o_text"></dd>
+        </dl>
+      </div>
+
+      <div class="dm-actions">
+        <button class="btn" type="submit" id="run">Submit to intake filter</button>
+        <label class="examples" for="example">Example
+          <select id="example">
+            <option value="billing">Billing: refund request</option>
+            <option value="delivery">Delivery: router not received</option>
+            <option value="technical">Technical: app crashes</option>
+            <option value="account_recovery">Account recovery: locked account</option>
+            <option value="secret">Technical: pasted API token</option>
+          </select>
+        </label>
+      </div>
+      <div class="progress" id="progress" aria-live="polite"></div>
+      <div class="bar" id="bar"><i></i></div>
+    </form>
+
+    <!-- ======================= the stored record ======================= -->
+    <section class="sheet" aria-labelledby="regTitle">
+      <div class="sheet-head">
+        <div>
+          <h2 id="regTitle">Register entry</h2>
+          <div class="sub">What is written to the store after intake.</div>
+        </div>
+        <div class="stamp" id="stamp">Example result</div>
+      </div>
+
+      <div class="dm-section">
+        <h3>A. Stored fields</h3>
+        <table class="reg"><tbody id="r_fields"></tbody></table>
+      </div>
+
+      <div class="dm-section">
+        <h3>B. Stored message</h3>
+        <div class="msg" id="r_message"></div>
+      </div>
+
+      <div class="dm-section">
+        <h3>C. Not collected <span>&nbsp;shown for demonstration; a real intake discards these</span></h3>
+        <table class="nc">
+          <thead><tr><th style="width:22%">Source</th><th style="width:27%">Item</th><th>Value</th></tr></thead>
+          <tbody id="r_dropped"></tbody>
+        </table>
+      </div>
+
+      <div class="tally" id="tally"></div>
+    </section>
+  </div>
+
+  <section class="walk" aria-labelledby="walkTitle">
+    <div class="walk-head">
+      <div>
+        <div class="eyebrow">What happened, and why</div>
+        <h2 id="walkTitle">The intake filter, <em>step by step.</em></h2>
+      </div>
+      <p>Each step shows what the filter did with the submission above, the reason for it, and the evidence. Highlights mark every identifier with its type.</p>
+    </div>
+
+    <article class="step">
+      <div class="step-no">1</div>
+      <div class="step-body">
+        <h3>The purpose is fixed before anything is collected</h3>
+        <div class="arts"><span class="art">Art. 5(1)(b) purpose limitation</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>The type of request selects one specified purpose. From it follows a list of what is necessary: which form fields, and which types of identifier in the message.</p></div>
+          <div><h4>Why</h4><p>Necessity has no meaning on its own. Data is necessary <em>for something</em>, so the purpose has to be stated first and every later decision is tested against it.</p></div>
+        </div>
+        <div class="evidence" id="w1"></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-no">2</div>
+      <div class="step-body">
+        <h3>Each form field passes a necessity test</h3>
+        <div class="arts"><span class="art">Art. 5(1)(c) data minimization</span><span class="art">Art. 25(2) by default</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>For every field the filter asks one question: can the purpose be achieved without this value? If it can, the value is not collected.</p></div>
+          <div><h4>Why</h4><p>Personal data must be limited to what is necessary, and that must be the default. The better fix is to remove an unnecessary field from the form; the filter enforces the same rule if the form asks anyway.</p></div>
+        </div>
+        <div class="evidence"><div class="cap">Field decisions</div><table class="tbl"><thead><tr><th style="width:20%">Field</th><th style="width:27%">Value</th><th style="width:19%">Decision</th><th>Why</th></tr></thead><tbody id="w2"></tbody></table></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-no">3</div>
+      <div class="step-body">
+        <h3>The model reads the free text and marks identifiers by type</h3>
+        <div class="arts"><span class="art">Art. 25(1) technical measure</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>Privacy Filter labels every token of the message. Neighbouring tokens with the same label form a span, and each span gets one of eight types: name, postal address, e-mail address, telephone number, web address, date, account number, or password or key.</p></div>
+          <div><h4>Why</h4><p>Form design cannot control what people type into a text box. Customers volunteer names, bank details and even passwords, so the free text needs its own check before it is stored.</p></div>
+        </div>
+        <div class="evidence"><div class="cap">Message as read by the model</div><div class="read" id="w3"></div></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-no">4</div>
+      <div class="step-body">
+        <h3>Each identifier is kept or removed according to the purpose</h3>
+        <div class="arts"><span class="art">Art. 5(1)(c) adequate, relevant, limited</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>The type of each identifier is looked up in the list from step 1. Types the purpose needs are kept as typed. All other identifiers are replaced by a placeholder that names only the type.</p></div>
+          <div><h4>Why</h4><p>The principle cuts both ways. Keeping too much stores data without need. Removing too much leaves a record that is not adequate, and the customer has to be asked again.</p></div>
+        </div>
+        <div class="evidence"><div class="cap">Identifier decisions</div><table class="tbl"><thead><tr><th style="width:27%">Text</th><th style="width:17%">Type</th><th style="width:12%">Model confidence</th><th style="width:17%">Decision</th><th>Why</th></tr></thead><tbody id="w4"></tbody></table><p class="caveat">Model confidence is the probability the model assigns to its own label. It is not a guarantee: a confident label can still be wrong, and an identifier the model misses does not appear here at all.</p></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-no">5</div>
+      <div class="step-body">
+        <h3>Only the minimized record is stored</h3>
+        <div class="arts"><span class="art">Art. 5(1)(e) storage limitation</span><span class="art">Art. 5(2) accountability</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>The register entry is written to the store. The submission as typed was held in memory during intake and is discarded.</p></div>
+          <div><h4>Why</h4><p>Data that is never stored does not have to be secured, retained, deleted or disclosed later. A count of what was not collected, without the values, is enough to show that the rule was applied.</p></div>
+        </div>
+        <div class="evidence">
+          <div class="pair">
+            <div><h4>As typed</h4><div class="read" id="w5a"></div></div>
+            <div><h4>As stored</h4><div class="read" id="w5b"></div></div>
+          </div>
+          <p class="caveat" id="w5c"></p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <div class="notes">
+    <div><h3>How it works</h3><p>The form fields pass a necessity test for the selected purpose. The message is read by <a href="https://huggingface.co/openai/privacy-filter">OpenAI Privacy Filter</a>, a token-classification model that labels eight categories of identifier. Identifiers in categories the purpose needs are kept. The others are replaced by a placeholder before anything is stored.</p></div>
+    <div><h3>Where it runs</h3><p>The model runs in this browser with WebGPU, or WebAssembly where WebGPU is unavailable. The first run downloads about 0.9&nbsp;GB of model weights from Hugging Face, which the browser then caches. The text you enter is not sent anywhere.</p></div>
+    <div><h3>Limits</h3><p>The model is a data minimization aid, not a compliance guarantee. It can miss identifiers or assign the wrong category, it is primarily an English-language model, and its eight categories do not cover special-category data such as health information. The stored record remains personal data.</p></div>
+  </div>
+</div>

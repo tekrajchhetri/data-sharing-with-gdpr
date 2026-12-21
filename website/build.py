@@ -2,7 +2,7 @@
 
 All pages share one layout (header, footer, stylesheet), so the site stays consistent:
 - content/site.json      chapters (one page each under chapters/), resource cards, authors
-- content/pages/*.json   companion pages ("guide" or "figure" type), one file per page
+- content/pages/*.json   companion pages ("guide", "figure" or "app" type), one file per page
 - templates/             shared layout and page copy
 - static/                stylesheet, scripts, images; copied to the output as-is
 """
@@ -219,6 +219,15 @@ def figure(p, root):
             f'<figcaption>{e(p["title"])} · Chapter {e(p["chapter"])} companion figure</figcaption></figure></div>')
 
 
+def app(p, root):
+    """An interactive page: shared hero, then an HTML fragment with its own stylesheet and script."""
+    facts = ''.join(f'<div><span class="small-caps">{e(f["label"])}</span><b>{e(f["value"])}</b>'
+                    + (f'<span class="dm-engine" id="{e(f["note_id"])}">{e(f["note"])}</span>' if f.get('note_id') else '') + '</div>'
+                    for f in p.get('facts', []))
+    body = (ROOT / 'content/pages' / p['body']).read_text()
+    return page_hero(p, root, facts) + f'<link rel="stylesheet" href="{e(p["style"])}">' + body
+
+
 for source in sorted((ROOT / 'content/pages').glob('*.json')):
     p = json.loads(source.read_text())
     root = '../' * p['path'].count('/')
@@ -227,5 +236,8 @@ for source in sorted((ROOT / 'content/pages').glob('*.json')):
                f'<script src="{root}assets/guide.js" defer></script>')
     elif p['type'] == 'figure':
         render(p['path'], f'{p["title"]} · Data Sharing with GDPR', p['lede'], figure(p, root), 'resource')
+    elif p['type'] == 'app':
+        render(p['path'], f'{p["title"]} · Data Sharing with GDPR', p['lede'], app(p, root), 'resource',
+               f'<script type="module" src="{e(p["script"])}"></script>')
     else:
         raise SystemExit(f'{source.name}: unknown page type {p["type"]!r}')

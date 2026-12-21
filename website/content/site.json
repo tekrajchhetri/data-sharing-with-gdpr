@@ -82,6 +82,10 @@
       ],
       "resources": [
         {
+          "label": "Data minimization intake demo",
+          "url": "ch6/data_minimization_intake.html"
+        },
+        {
           "label": "Hybrid encryption examples",
           "url": "https://github.com/tekrajchhetri/data-sharing-with-gdpr/tree/master/ch6/hybrid_encryption"
         },
@@ -153,6 +157,14 @@
       "description": "Access the analysis notebook, source data, and figures in the book repository.",
       "url": "https://github.com/tekrajchhetri/data-sharing-with-gdpr/tree/master/ch2/data_analysis",
       "action": "View on GitHub"
+    },
+    {
+      "chapter": "06",
+      "type": "INTERACTIVE DEMO",
+      "title": "Data minimization at intake",
+      "description": "Submit a support request and see which fields and identifiers a purpose-based filter keeps, and why.",
+      "url": "ch6/data_minimization_intake.html",
+      "action": "Try the demo"
     },
     {
       "chapter": "06",
