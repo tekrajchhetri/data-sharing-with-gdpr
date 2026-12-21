@@ -1,0 +1,23 @@
+{
+  "type": "app",
+  "path": "ch6/hybrid_encryption.html",
+  "chapter": "06",
+  "kicker": "Interactive demo",
+  "title": "Hybrid encryption, step by step",
+  "lede": "Encrypt a record the way the Chapter 6 code does. An RSA key pair wraps the layer keys, and deterministic AES layers encrypt the record so that it can still be found by an exact-match query. Each step shows the bytes it produced. Nothing leaves this browser.",
+  "facts": [
+    {
+      "label": "Port of",
+      "value": "The Chapter 6 Python code"
+    },
+    {
+      "label": "Runs on",
+      "value": "Web Crypto API",
+      "note_id": "keyState",
+      "note": "Keys not generated yet."
+    }
+  ],
+  "body": "hybrid-encryption.html",
+  "style": "hybrid_encryption.css",
+  "script": "hybrid_encryption.js"
+}

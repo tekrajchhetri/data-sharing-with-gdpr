@@ -86,6 +86,10 @@
           "url": "ch6/data_minimization.html"
         },
         {
+          "label": "Hybrid encryption demo",
+          "url": "ch6/hybrid_encryption.html"
+        },
+        {
           "label": "Hybrid encryption examples",
           "url": "https://github.com/tekrajchhetri/data-sharing-with-gdpr/tree/master/ch6/hybrid_encryption"
         },
@@ -164,6 +168,14 @@
       "title": "Data minimization at intake",
       "description": "Submit a support request and see which fields and identifiers a purpose-based filter keeps, and why.",
       "url": "ch6/data_minimization.html",
+      "action": "Try the demo"
+    },
+    {
+      "chapter": "06",
+      "type": "INTERACTIVE DEMO",
+      "title": "Hybrid encryption, step by step",
+      "description": "Encrypt a record in your browser with the Chapter 6 scheme, search it without decrypting, and see what deterministic encryption reveals.",
+      "url": "ch6/hybrid_encryption.html",
       "action": "Try the demo"
     },
     {

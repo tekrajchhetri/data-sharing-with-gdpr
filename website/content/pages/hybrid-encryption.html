@@ -1,0 +1,179 @@
+<div class="wrap he">
+  <div class="desk">
+
+    <!-- ======================= input ======================= -->
+    <form class="sheet" id="form" autocomplete="off">
+      <div class="sheet-head">
+        <div>
+          <h2>Encrypt a record</h2>
+          <div class="sub">Encrypted and decrypted in this browser. Example data is synthetic.</div>
+        </div>
+        <div class="formno">HybridEncryptionSystem</div>
+      </div>
+
+      <div class="he-section">
+        <h3>1. Record to protect</h3>
+        <div class="boxes">
+          <div class="box wide"><label for="f_value">E-mail address</label><input id="f_value" type="text" value="gdprbookuser1@example.com" spellcheck="false"></div>
+        </div>
+      </div>
+
+      <div class="he-section">
+        <h3>2. Configuration <span>&nbsp;as in the Python constructor</span></h3>
+        <div class="boxes">
+          <div class="box l"><label for="f_layers">num_layers</label>
+            <select id="f_layers">
+              <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+              <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+            </select>
+          </div>
+          <div class="box"><span class="lbl">Key wrapping</span><div class="fixed">RSA-OAEP 2048 · SHA-256</div></div>
+          <div class="box wide"><span class="lbl">Layers</span><div class="fixed">AES-256-CBC with a deterministic IV</div></div>
+        </div>
+      </div>
+
+      <div class="he-actions">
+        <button class="btn" type="submit" id="run">Encrypt and decrypt</button>
+        <button class="btn ghost" type="button" id="rekey">Generate new keys</button>
+      </div>
+      <div class="progress" id="progress" aria-live="polite">Starting…</div>
+    </form>
+
+    <!-- ======================= stored ======================= -->
+    <section class="sheet" aria-labelledby="storeTitle">
+      <div class="sheet-head">
+        <div>
+          <h2 id="storeTitle">What is stored</h2>
+          <div class="sub">The two byte strings a database keeps for this record.</div>
+        </div>
+        <div class="stamp">Ciphertext only</div>
+      </div>
+
+      <div class="he-section">
+        <h3>A. Stored values <span>&nbsp;hover a value for all of it</span></h3>
+        <table class="reg"><tbody id="r_store"></tbody></table>
+      </div>
+
+      <div class="he-section">
+        <h3>B. Read back by the key holder</h3>
+        <div class="msg" id="r_plain"></div>
+      </div>
+
+      <div class="tally" id="tally"></div>
+    </section>
+  </div>
+
+  <!-- ======================= walkthrough ======================= -->
+  <section class="walk" aria-labelledby="walkTitle">
+    <div class="walk-head">
+      <div>
+        <span class="eyebrow">What happened, and why</span>
+        <h2 id="walkTitle">Two stages, <em>step by step.</em></h2>
+      </div>
+      <p>Stage 1 protects the keys with hybrid encryption. Stage 2 encrypts the record in layers that always give the same output for the same input, so the record can still be found by an exact-match query. Each step shows the bytes from your run above.</p>
+    </div>
+
+    <article class="step">
+      <div class="step-no">1</div>
+      <div class="step-body">
+        <h3>The keys are generated</h3>
+        <div class="arts"><span class="art">Art. 32(1)(a) encryption</span><span class="art">Art. 25(1) by design</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>An RSA key pair is generated for key wrapping, and one random 256-bit AES key for every layer. In the Python code this happens in the constructor.</p></div>
+          <div><h4>Why</h4><p>Separating the keys separates the roles. The public key can sit with every system that stores data. Only the holder of the private key can recover the layer keys and read the records.</p></div>
+        </div>
+        <div class="evidence"><div class="cap">Keys in this run</div>
+          <table class="tbl"><thead><tr><th style="width:17%">Key</th><th style="width:18%">Algorithm</th><th style="width:33%">Value</th><th>Role</th></tr></thead><tbody id="w1"></tbody></table>
+        </div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-no">2</div>
+      <div class="step-body">
+        <h3>Stage 1: the layer keys are wrapped with hybrid encryption</h3>
+        <div class="arts"><span class="art">Art. 5(1)(f) confidentiality</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>The layer keys are written as JSON. A new random session key encrypts the JSON with AES-256-GCM, and the RSA public key encrypts the session key. The four parts together are <code>ciphertext_1</code>.</p></div>
+          <div><h4>Why</h4><p>RSA with this key can encrypt at most 190 bytes at a time, and it is slow. AES is fast but needs a shared secret. Hybrid encryption uses each for what it does well: AES for the data, RSA for the 32-byte key that opens it.</p></div>
+        </div>
+        <div class="evidence"><div class="cap">Plaintext that is wrapped (keys shortened)</div>
+          <div class="code" id="w2json"></div>
+          <div class="cap" style="margin-top:18px">ciphertext_1, byte by byte</div>
+          <div class="segbar" id="w2bar" aria-hidden="true"></div>
+          <table class="tbl"><thead><tr><th style="width:21%">Part</th><th style="width:10%">Size</th><th style="width:30%">Value</th><th>How it is made</th></tr></thead><tbody id="w2"></tbody></table>
+        </div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-no">3</div>
+      <div class="step-body">
+        <h3>Stage 2: the record passes through deterministic layers</h3>
+        <div class="arts"><span class="art">Art. 32(1)(a) encryption</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>Each layer encrypts the output of the one before with AES-256-CBC and its own key. The IV is not random: it is a SHA-256 hash of the layer input, the layer number and part of the key. Each layer adds a 16-byte IV and up to 16 bytes of padding.</p></div>
+          <div><h4>Why</h4><p>Deriving the IV from the input means the same record always encrypts to the same bytes. That is what step 4 relies on. More layers do not make AES-256 stronger; they add independent keys, and length.</p></div>
+        </div>
+        <div class="evidence"><div class="cap">Layer by layer</div>
+          <table class="tbl"><thead><tr><th style="width:13%">Step</th><th style="width:25%">Derived IV</th><th style="width:11%">Size</th><th>Output</th></tr></thead><tbody id="w3"></tbody></table>
+        </div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-no">4</div>
+      <div class="step-body">
+        <h3>Same input, same output: the encrypted record can be queried</h3>
+        <div class="arts"><span class="art">Art. 25(1) by design</span><span class="art">Art. 32(1) appropriate to the risk</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>Encrypting the same record twice gives a different <code>ciphertext_1</code>, because the session key is random, but the same <span data-n1>record ciphertext</span>. A search term encrypted with the layer keys can be compared with stored values without decrypting them.</p></div>
+          <div><h4>Why</h4><p>A system can find a customer by e-mail address while the database holds only ciphertext. The price is that equal values look equal: anyone who can read the table sees which rows share a value, and roughly how long each value is.</p></div>
+        </div>
+        <div class="evidence"><div class="cap">Encrypting your record twice</div>
+          <table class="tbl"><thead><tr><th style="width:18%">Value</th><th style="width:30%">First run</th><th style="width:30%">Second run</th><th>Result</th></tr></thead><tbody id="w4"></tbody></table>
+        </div>
+        <div class="evidence">
+          <div class="cap">Exact-match query over an encrypted table (records from query_demo.py)</div>
+          <form class="search" id="searchForm">
+            <label class="lbl" for="f_search">Find e-mail address</label>
+            <input id="f_search" type="text" value="gdprbookuser1@example.com" spellcheck="false">
+            <button class="btn" type="submit">Search encrypted records</button>
+          </form>
+          <p class="term" id="searchTerm"></p>
+          <table class="tbl"><thead><tr><th style="width:7%">Row</th><th style="width:47%">Stored ciphertext</th><th style="width:16%">Result</th><th>Plaintext, not stored (shown for reference)</th></tr></thead><tbody id="w4db"></tbody></table>
+          <p class="caveat">Rows 1 and 5 hold the same address, so they hold the same ciphertext. That is visible without any key. With few possible values, such as a country or a yes/no field, the equal ciphertexts can be counted and matched to known frequencies. Use deterministic encryption only for fields that must be searched, and only for values with many possibilities.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-no">5</div>
+      <div class="step-body">
+        <h3>Decryption reverses both stages</h3>
+        <div class="arts"><span class="art">Art. 5(1)(f) integrity</span><span class="art">Art. 34(3)(a) unintelligible data</span></div>
+        <div class="ww">
+          <div><h4>What</h4><p>The private key opens the session key, the session key opens the layer keys, and the layers are removed from the outermost in. Without the private key, both stored values are unintelligible.</p></div>
+          <div><h4>Why</h4><p>If encrypted data is breached while the keys stay safe, the controller may not have to inform each data subject (Art. 34(3)(a)). Notifying the supervisory authority under Article 33 is a separate question. Encryption protects confidentiality; whether it protects integrity depends on the mode, as the test below shows.</p></div>
+        </div>
+        <div class="evidence"><div class="cap">Decryption in this run</div>
+          <table class="tbl"><thead><tr><th style="width:17%">Step</th><th style="width:38%">Operation</th><th>Result</th></tr></thead><tbody id="w5"></tbody></table>
+        </div>
+        <div class="evidence"><div class="cap">Change one bit of a stored value, then decrypt</div>
+          <div class="he-actions tight">
+            <button class="btn ghost" type="button" id="tamperWrap">Change ciphertext_1</button>
+            <button class="btn ghost" type="button" id="tamperRecord">Change the record ciphertext</button>
+          </div>
+          <p class="tamper" id="tamperResult" aria-live="polite"></p>
+          <p class="caveat">AES-GCM in stage 1 is authenticated; AES-CBC in stage 2 is not. A production design would add an integrity check to the record, for example a MAC over the stored ciphertext.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <div class="notes">
+    <div><h3>How it works</h3><p>This page is a JavaScript port of <a href="https://github.com/tekrajchhetri/data-sharing-with-gdpr/blob/master/ch6/hybrid_encryption/hybrid_encryption_system.py">hybrid_encryption_system.py</a> from the book's repository. It uses the same algorithms and byte layout, and was checked against the Python code: both produce identical record ciphertexts for the same keys, and each decrypts the other's output.</p></div>
+    <div><h3>Where it runs</h3><p>Everything runs in this browser with the Web Crypto API. Nothing you type is sent anywhere. The private key is created as non-extractable, so the page itself cannot export it. The keys are discarded when you close or reload the page.</p></div>
+    <div><h3>Limits</h3><p>A teaching implementation, not production code. Deterministic encryption reveals equal values and approximate lengths, and the CBC layers are not authenticated. Key storage, rotation and access control are out of scope. Encrypted personal data is still personal data for anyone who can obtain the key.</p></div>
+  </div>
+</div>

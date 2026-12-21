@@ -19,7 +19,7 @@ website/
 ├── static/             Copied to _site/ unchanged
 │   ├── assets/         site.css, guide.js, favicon.svg
 │   ├── ch2/            Images used by Chapter 2 pages
-│   └── ch6/            Stylesheet and script for the Chapter 6 data minimization demo
+│   └── ch6/            Stylesheets and scripts for the Chapter 6 demos
 └── _site/              Generated output (git-ignored, never edit)
 ```
 

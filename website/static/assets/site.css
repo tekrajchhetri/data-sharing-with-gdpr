@@ -277,8 +277,8 @@ p { margin: 0; text-wrap: pretty; }
 .page-title { font: 500 clamp(42px, 5.4vw, 76px)/1 var(--display); letter-spacing: -.02em; margin: 24px 0 24px; }
 .page-hero .lede { max-width: 62ch; }
 .page-facts { display: grid; gap: 16px; min-width: 220px; padding-left: 32px; border-left: 1px solid var(--line-strong); }
-.page-facts div { display: grid; gap: 4px; }
-.page-facts b { font: 500 26px/1 var(--display); color: var(--ink); }
+.page-facts div { display: grid; gap: 4px; min-width: 0; align-content: start; }
+.page-facts b { font: 500 26px/1 var(--display); color: var(--ink); overflow-wrap: anywhere; }
 
 /* ---------- Guide layout ---------- */
 .guide { display: grid; grid-template-columns: 260px 1fr; gap: 72px; padding: 64px 0 120px; }
@@ -402,7 +402,7 @@ p { margin: 0; text-wrap: pretty; }
   .profile h2 { font-size: 32px; }
   .page-hero { padding: 36px 0 48px; }
   .crumbs { margin-bottom: 32px; }
-  .page-facts { gap: 28px; }
+  .page-facts { gap: 24px 28px; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g-head h2 { font-size: 30px; }
   .g-head { gap: 14px; }
   .g-item { padding: 20px; }
