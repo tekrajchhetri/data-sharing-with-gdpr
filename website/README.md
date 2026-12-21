@@ -18,7 +18,7 @@ website/
 │   └── authors.html    Author page copy
 ├── static/             Copied to _site/ unchanged
 │   ├── assets/         site.css, guide.js, favicon.svg
-│   ├── ch2/            Images used by Chapter 2 pages
+│   ├── ch2/            Stylesheet and script for the Chapter 2 principles map
 │   └── ch6/            Stylesheets and scripts for the Chapter 6 demos
 └── _site/              Generated output (git-ignored, never edit)
 ```
@@ -42,12 +42,13 @@ Open http://127.0.0.1:4186. Rebuild after any edit and refresh. Stop the preview
 - **Authors**: the `authors` array in `content/site.json`, used by the homepage and `authors.html`.
 - **Companion pages**: add a JSON file to `content/pages/` with a `path` such as `ch3/my_guide.html`. Two types exist:
   - `"type": "guide"`: sections of entries, each with `text` and optional `label`, `title`, `example`, and `reference`. The page gets a contents sidebar, keyword search, and print/PDF support. Example: `gdpr-framework.json`.
-  - `"type": "figure"`: one image with alt text and a download button. Put the image under `static/` at the same folder as the page path. Example: `gdpr-principles.json`.
+  - `"type": "figure"`: one image with alt text and a download button. Put the image under `static/` at the same folder as the page path. No page uses this type at present; the Chapter 2 principles map is now an `app` page.
   - `"type": "app"`: an interactive page. The shared hero comes from the JSON; the page body is an HTML fragment in `content/pages/` (`body`), with its own `style` (one path or a list) and `script` files placed under `static/` next to the page path. Hand-drawn flow figures come from the shared `assets/sketch.css` and `assets/sketch.js`: add `"../assets/sketch.css"` to `style` and import the helpers in the page script. Relative imports between scripts are versioned by content at build time. Keep the page's CSS scoped under one wrapper class so it cannot override `site.css`. Example: `data-minimization.json`.
 
   - `"type": "notebook"`: a Jupyter notebook from the repository that readers can run in the browser. Give `notebook` (path from the repository root), optional `files` (data files the notebook reads, copied next to the page), `packages` (Pyodide packages to preload) and `pip` (pure-Python packages to install with micropip). The build renders text cells, code and saved outputs; `assets/notebook.js` runs the code with Pyodide on the first Run. Example: `gdpr-fines-notebook.json`.
 
   Then link the page from its chapter's `resources`, and optionally add a card, in `content/site.json`.
+- **Search**: the build writes `_site/search-index.json` from the finished pages (one record per heading-led section of `<main>`), and `static/assets/search.js` adds the Search button to the header (also ⌘K, Ctrl+K or `/`). New pages are indexed automatically. Text in forms, code cells and notebook outputs is not indexed.
 - **Design**: `static/assets/site.css`. Colours, fonts, and spacing are tokens at the top.
 
 The illustrated cover is an original CSS/SVG concept, labelled as such on the page. Replace it when the final cover is available. Author information was reviewed against linked primary sources on 5 October 2026.

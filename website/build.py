@@ -11,6 +11,7 @@ import shutil
 import json
 import re
 from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -379,3 +380,106 @@ for source in sorted((ROOT / 'content/pages').glob('*.json')):
                f'<script type="module" src="{root}assets/notebook.js"></script>')
     else:
         raise SystemExit(f'{source.name}: unknown page type {p["type"]!r}')
+
+
+# ---------- Search index ----------
+# Built from the finished pages, so every page type (and every future page) is searchable.
+# One record per heading-led section of <main>: page title, section heading, anchor, kind, and its text.
+class SectionText(HTMLParser):
+    SKIP = {'script', 'style', 'svg', 'textarea', 'noscript', 'button', 'select', 'nav', 'form'}
+    HEADINGS = {'h1', 'h2', 'h3', 'h4'}
+    VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+    BREAKS = {'br', 'p', 'div', 'li', 'td', 'th', 'dt', 'dd', 'section', 'article', 'ul', 'ol', 'tr'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.in_main = self.skip = 0
+        self.stack = []          # open tags inside <main>: (tag, skips, anchor)
+        self.anchor = ''
+        self.kind = ''
+        self.in_kind = False
+        self.heading = None      # [tag, text] while inside a heading
+        self.sections = [{'h': '', 'a': '', 'x': []}]
+        self.prefix, self.prefix_depth = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'main':
+            self.in_main = 1
+            return
+        if not self.in_main:
+            return
+        if tag in self.BREAKS and not self.skip:
+            self.handle_data(' ')     # a line break or block boundary separates words
+        if tag in self.VOID:
+            return
+        cls = (a.get('class') or '').split()
+        skips = tag in self.SKIP or bool({'nb-out', 'sk-defs', 'crumbs', 'pager', 'skip'} & set(cls)) or a.get('aria-hidden') == 'true'
+        self.stack.append((tag, skips))
+        if skips:
+            self.skip += 1
+        if a.get('id') and tag in {'section', 'article'} | self.HEADINGS:
+            self.anchor = a['id'].removesuffix('-h')
+        if 'eyebrow' in cls and not self.kind:
+            self.in_kind = True
+        if {'g-label', 'pm-art', 'eyebrow', 'card-meta'} & set(cls) and not self.skip:
+            self.prefix_depth = len(self.stack)
+        if tag in self.HEADINGS and not self.skip:
+            self.heading = [tag, []]
+
+    def handle_endtag(self, tag):
+        if tag == 'main':
+            self.in_main = 0
+            return
+        if not self.in_main or not self.stack or tag in self.VOID:
+            return
+        while self.stack:
+            t, skips = self.stack.pop()
+            if skips:
+                self.skip -= 1
+            if t == tag:
+                break
+        if self.in_kind and tag in {'span', 'div'}:
+            self.in_kind = False
+        if self.prefix_depth and len(self.stack) < self.prefix_depth:
+            self.prefix_depth = 0
+        if self.heading and tag == self.heading[0]:
+            text = ' '.join(''.join(self.heading[1]).split())
+            self.heading = None
+            if text:
+                # A page title's label is its kind, already recorded; other labels open their section's text.
+                self.sections.append({'h': text, 'a': self.anchor, 'x': [] if tag == 'h1' else self.prefix})
+                self.prefix = []
+
+    def handle_data(self, data):
+        if not self.in_main or self.skip:
+            return
+        if self.in_kind:
+            self.kind += data
+        if self.prefix_depth and len(self.stack) >= self.prefix_depth:
+            self.prefix.append(data)     # held for the heading that follows
+            return
+        if self.heading:
+            self.heading[1].append(data)
+        else:
+            self.sections[-1]['x'].append(data)
+
+
+records = []
+for page in sorted(SITE.rglob('*.html')):
+    rel = page.relative_to(SITE).as_posix()
+    parser = SectionText()
+    parser.feed(page.read_text())
+    # Text before the first heading is the page's label line, already kept as its kind.
+    sections = [s for s in parser.sections[1:] if s['h']] or parser.sections
+    title = next((s['h'] for s in sections if s['h']), rel)
+    kind = ' '.join(parser.kind.split()) or ('Home' if rel == 'index.html' else '')
+    for i, sec in enumerate(sections):
+        text = ' '.join(' '.join(sec['x']).split())
+        if not text and i:
+            continue
+        records.append({'u': rel + (f'#{sec["a"]}' if sec['a'] and i else ''), 't': title,
+                        'h': '' if sec['h'] == title else sec['h'], 'k': kind, 'x': text[:1200]})
+(SITE / 'search-index.json').write_text(json.dumps(records, ensure_ascii=False, separators=(',', ':')))
+print(f'Built _site/search-index.json ({len(records)} sections)')
+

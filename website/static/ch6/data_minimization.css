@@ -50,7 +50,7 @@
 .dm .office dd { margin: 0; color: var(--ink); }
 
 .dm .dm-actions { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-top: 22px; }
-.dm .btn { background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink); border-radius: var(--radius); height: 46px; padding: 0 24px; font-size: 14px; font-weight: 500; letter-spacing: .01em; cursor: pointer; transition: background .15s; }
+.dm .btn { background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink); border-radius: var(--radius); height: 48px; padding: 0 24px; font-size: 14px; font-weight: 500; letter-spacing: .01em; cursor: pointer; transition: background .15s; }
 .dm .btn:hover { background: var(--ink-3); }
 .dm .btn[disabled] { opacity: .6; cursor: progress; }
 .dm .examples { display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }

@@ -1,11 +1,21 @@
 {
+  "type": "app",
   "path": "ch2/gdpr_principles.html",
-  "type": "figure",
   "chapter": "02",
   "kicker": "Visual resource",
   "title": "A map of the principles",
-  "lede": "GDPR’s core principles shown together in one mindmap, as a visual companion to Foundations of GDPR.",
-  "image": "gdpr_principles_mindmap.png",
-  "alt": "Mindmap of GDPR principles, including lawfulness, fairness and transparency, purpose limitation, data minimisation, accuracy, storage limitation, integrity and confidentiality, and accountability.",
-  "download": "Download the original image"
+  "lede": "The seven principles of Article 5 in one map, with what each requires in practice. A visual companion to Foundations of GDPR.",
+  "facts": [
+    {
+      "label": "Principles",
+      "value": "7"
+    },
+    {
+      "label": "Source",
+      "value": "GDPR Article 5"
+    }
+  ],
+  "body": "gdpr-principles.html",
+  "style": "principles_map.css",
+  "script": "principles_map.js"
 }

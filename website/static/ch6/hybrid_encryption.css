@@ -33,7 +33,7 @@
 @media (max-width: 440px) { .he .boxes { grid-template-columns: 1fr; } .he .box.l { border-right: 0; } }
 .he .he-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 22px; }
 .he .he-actions.tight { margin-top: 0; }
-.he .btn { background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink); border-radius: var(--radius); height: 46px; padding: 0 22px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s; }
+.he .btn { background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink); border-radius: var(--radius); height: 48px; padding: 0 24px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s; }
 .he .btn:hover { background: var(--ink-3); }
 .he .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .he .btn.ghost:hover { border-color: var(--ink); }
