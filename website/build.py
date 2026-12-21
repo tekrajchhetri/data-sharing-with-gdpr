@@ -134,7 +134,7 @@ for a in data['authors']:
                  f'<div class="sources">{sources}</div></div></div></article>')
 institutions = {part.strip() for a in data['authors'] for part in a['affiliation'].split('·')}
 render('authors.html', 'The Authors · Data Sharing with GDPR',
-       'Meet the five authors of Data Sharing with GDPR: research backgrounds, affiliations, and links to personal and institutional profiles.',
+       'Meet the six authors of Data Sharing with GDPR: research backgrounds, affiliations, and links to personal and institutional profiles.',
        fill((TEMPLATES / 'authors.html').read_text(), PROFILES=profiles, COUNT=len(data['authors']), INSTITUTIONS=len(institutions)), 'authors')
 
 # ---------- Chapters ----------

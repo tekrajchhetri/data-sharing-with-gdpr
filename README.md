@@ -23,6 +23,9 @@ Welcome to the official GitHub repository for the book *Data Sharing with GDPR*.
 - **George Konstantinidis**  
   Professor, University of Southampton, United Kingdom  
 
+- **Wenbo Wu**  
+  Researcher, University of Southampton, United Kingdom  
+
 ---
 
 ## 📖 Book Overview

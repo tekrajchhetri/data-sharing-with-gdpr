@@ -329,6 +329,32 @@
           "url": "https://www.southampton.ac.uk/people/5xlfwx/professor-george-konstantinidis"
         }
       ]
+    },
+    {
+      "name": "Wenbo Wu",
+      "initials": "WW",
+      "affiliation": "University of Southampton",
+      "id": "wenbo-wu",
+      "role": "Researcher",
+      "bio": [
+        "Wenbo Wu is a researcher at the University of Southampton whose work covers trust management, data sharing, and multi-agent systems.",
+        "His recent publications, several co-authored with George Konstantinidis, address accountable trust: compliance as a trust metric, enforcing trust accountability with backward propagation, and RepuLink, a linked data platform for accountable trust."
+      ],
+      "topics": [
+        "Trust management",
+        "Data sharing",
+        "Multi-agent systems"
+      ],
+      "sources": [
+        {
+          "label": "Google Scholar",
+          "url": "https://scholar.google.com/citations?user=dMLp6KsAAAAJ&hl=en&view_op=list_works&sortby=pubdate"
+        },
+        {
+          "label": "Personal homepage",
+          "url": "https://hiwwb.com/"
+        }
+      ]
     }
   ]
 }
