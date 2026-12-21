@@ -1,6 +1,6 @@
 {
   "type": "app",
-  "path": "ch6/data_minimization_intake.html",
+  "path": "ch6/data_minimization.html",
   "chapter": "06",
   "kicker": "Interactive demo",
   "title": "Data minimization at the point of collection",
@@ -13,7 +13,7 @@
       "note": "Not loaded yet. Runs in this browser."
     }
   ],
-  "body": "data-minimization-intake.html",
+  "body": "data-minimization.html",
   "style": "data_minimization.css",
   "script": "data_minimization.js"
 }

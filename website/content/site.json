@@ -82,8 +82,8 @@
       ],
       "resources": [
         {
-          "label": "Data minimization intake demo",
-          "url": "ch6/data_minimization_intake.html"
+          "label": "Data minimization demo",
+          "url": "ch6/data_minimization.html"
         },
         {
           "label": "Hybrid encryption examples",
@@ -163,7 +163,7 @@
       "type": "INTERACTIVE DEMO",
       "title": "Data minimization at intake",
       "description": "Submit a support request and see which fields and identifiers a purpose-based filter keeps, and why.",
-      "url": "ch6/data_minimization_intake.html",
+      "url": "ch6/data_minimization.html",
       "action": "Try the demo"
     },
     {
