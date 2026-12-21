@@ -47,7 +47,7 @@ To learn more please refer to `Chhetri, T.R., Kurteva, A., DeLong, R.J., Hilsche
 - **Deterministic**: Same input produces same index
 - **Field-Specific**: Different indexes for different fields
 - **Collision Resistant**: SHA-256 based hashing
-- **Privacy Preserving**: No information leakage
+- **Limited leakage**: Without the query key, an index does not reveal the value it was made from. Equal values produce equal indexes, though, so anyone who can read the indexes can see which records share a value (the deterministically encrypted records reveal the same, plus their approximate length). Index only fields that must be searched, and avoid fields with few possible values, where equal indexes can be matched to known frequencies.
 
 ## 🔧 Configuration Options
 
