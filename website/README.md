@@ -43,7 +43,7 @@ Open http://127.0.0.1:4186. Rebuild after any edit and refresh. Stop the preview
 - **Companion pages**: add a JSON file to `content/pages/` with a `path` such as `ch3/my_guide.html`. Two types exist:
   - `"type": "guide"`: sections of entries, each with `text` and optional `label`, `title`, `example`, and `reference`. The page gets a contents sidebar, keyword search, and print/PDF support. Example: `gdpr-framework.json`.
   - `"type": "figure"`: one image with alt text and a download button. Put the image under `static/` at the same folder as the page path. Example: `gdpr-principles.json`.
-  - `"type": "app"`: an interactive page. The shared hero comes from the JSON; the page body is an HTML fragment in `content/pages/` (`body`), with its own `style` and `script` files placed under `static/` next to the page path. Keep the page's CSS scoped under one wrapper class so it cannot override `site.css`. Example: `data-minimization.json`.
+  - `"type": "app"`: an interactive page. The shared hero comes from the JSON; the page body is an HTML fragment in `content/pages/` (`body`), with its own `style` (one path or a list) and `script` files placed under `static/` next to the page path. Hand-drawn flow figures come from the shared `assets/sketch.css` and `assets/sketch.js`: add `"../assets/sketch.css"` to `style` and import the helpers in the page script. Relative imports between scripts are versioned by content at build time. Keep the page's CSS scoped under one wrapper class so it cannot override `site.css`. Example: `data-minimization.json`.
 
   Then link the page from its chapter's `resources`, and optionally add a card, in `content/site.json`.
 - **Design**: `static/assets/site.css`. Colours, fonts, and spacing are tokens at the top.

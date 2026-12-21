@@ -18,6 +18,9 @@
     }
   ],
   "body": "hybrid-encryption.html",
-  "style": "hybrid_encryption.css",
+  "style": [
+    "../assets/sketch.css",
+    "hybrid_encryption.css"
+  ],
   "script": "hybrid_encryption.js"
 }

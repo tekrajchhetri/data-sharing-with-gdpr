@@ -5,6 +5,8 @@
 //   IV_k             = SHA-256(SHA-256(input) ‖ uint32be(k) ‖ first 8 bytes of layer k key)[0:16]
 // The crypto functions are exported so they can be checked against the Python implementation.
 
+import { box, arrow, lane, handoff, resetTilt, settle, wirePlayButtons } from "../assets/sketch.js";
+
 const subtle = globalThis.crypto?.subtle;
 const utf8 = new TextEncoder();
 const text = new TextDecoder();
@@ -210,7 +212,57 @@ if (typeof document !== "undefined") {
       `<tr><td>ciphertext_1</td><td>RSA-OAEP with the private key, then AES-GCM</td><td class="v">${n} layer keys recovered</td></tr>` +
       back.steps.map((s) => `<tr><td>Layer ${s.layer}</td><td>AES-256-CBC with layer_${s.layer}</td><td class="v">${s.layer === 1 ? `<span class="typed">${esc(text.decode(s.out))}</span>` : hexCell(s.out, 12)}</td></tr>`).join("");
     document.querySelectorAll(".he [data-n1]").forEach((el) => { el.textContent = `ciphertext_${n + 1}`; });
+    renderFigures();
   }
+
+  // ---------------------------------------------------------------------------
+  // Figures 1 and 2: the book's Fig. 6.3 and 6.4, drawn with the values of this run
+  // ---------------------------------------------------------------------------
+  const hexShort = (b, n = 10) => { const h = toHex(b); return h.length > n * 2 + 4 ? `${h.slice(0, n * 2)}…` : h; };
+  function keysShown(lk) {
+    const e = Object.entries(lk), top = e.slice(0, 3).map(([k, v]) => `${k} ${toHex(v).slice(0, 8)}…`);
+    if (e.length > 3) top.push(`+ ${e.length - 3} more`);
+    return top.join("\n");
+  }
+  const ALG1 = { algo: "Algorithm 1", how: "RSA-OAEP + AES-GCM" }, ALG2 = { algo: "Algorithm 2", how: "AES-256-CBC" };
+
+  function renderFigures() {
+    const { first, back, n, value, data } = last;
+    const w = first.wrap, lk = keys.layerKeys, keyBytes = utf8.encode(layerKeysJson(lk)).length;
+    const pct1 = (b) => (b / w.bytes.length) * 100, pct2 = (b) => (b / first.final.length) * 100;
+    const keysBox = (title, note) => box({ kind: "keys", title, note, value: keysShown(lk), meta: B(keyBytes), pct: pct1(keyBytes) });
+    const c1Box = (note) => box({ title: "Ciphertext 1", note, value: hexShort(w.bytes), meta: B(w.bytes.length), pct: 100 });
+    // Figure 1: encryption (Fig. 6.3)
+    resetTilt(0);
+    let enc = lane("Stage 1 · key wrapping", false,
+      keysBox("Random layer keys", "secret keys for Algorithm 2") + arrow({ ...ALG1, label: "encrypt", key: "public key" }) +
+      c1Box("stored") + arrow({ ...ALG1, label: "decrypt", key: "private key" }) + keysBox("Decrypted layer keys", "for Algorithm 2"));
+    enc += handoff("layer keys, one per layer");
+    let layersHtml = box({ kind: "data", title: "Data", note: "input", value, pool: "text", meta: B(data.length), pct: pct2(data.length) });
+    first.layers.forEach((out, i) => {
+      const final = i === n - 1;
+      layersHtml += arrow({ ...ALG2, label: `layer ${i + 1} encryption`, key: `layer_${i + 1}` }) +
+        box({ kind: final ? "out" : "cipher", title: `Ciphertext ${i + 2}`, note: final ? "stored" : "", value: hexShort(out), meta: B(out.length), pct: pct2(out.length) });
+    });
+    enc += lane("Deterministic layered encryption", true, layersHtml);
+    $("fig-enc-body").innerHTML = enc;
+    // Figure 2: decryption (Fig. 6.4)
+    resetTilt(2);
+    let dec = lane("Stage 1 · key unwrapping", false,
+      c1Box("stored") + arrow({ ...ALG1, label: "decrypt", key: "private key" }) + keysBox("Decrypted layer keys", "for Algorithm 2"));
+    dec += handoff("layer keys, used in reverse order");
+    let back2 = box({ kind: "data", title: `Ciphertext ${n + 1}`, note: "stored input", value: hexShort(first.final), meta: B(first.final.length), pct: 100 });
+    back.steps.forEach((s, i) => {
+      const lastStep = i === back.steps.length - 1;
+      back2 += arrow({ ...ALG2, label: `layer ${s.layer} decryption`, key: `layer_${s.layer}` }) +
+        box({ kind: lastStep ? "out" : "cipher", title: lastStep ? "Decrypted data" : `Ciphertext ${s.layer}`, note: lastStep ? "output" : "",
+              value: lastStep ? text.decode(s.out) : hexShort(s.out), pool: lastStep ? "text" : "hex", meta: B(s.out.length), pct: pct2(s.out.length) });
+    });
+    dec += lane("Deterministic layered decryption", true, back2);
+    $("fig-dec-body").innerHTML = dec;
+    settle($("fig-enc")); settle($("fig-dec"));
+  }
+  wirePlayButtons();
 
   async function search() {
     if (!keys || !db.length) return;

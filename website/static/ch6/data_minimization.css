@@ -87,6 +87,10 @@
 .dm .legend .kept, .dm .legend .dropped { font-family: var(--typed); font-size: 14px; }
 .dm .legend .kept { color: var(--ink); }
 
+/* ---------- figure (boxes and arrows come from assets/sketch.css) ---------- */
+.dm .dm-figs { padding: 56px 0 0; }
+.dm .dm-figs .walk-head { margin-bottom: 22px; }
+
 /* ---------- walkthrough ---------- */
 .dm .walk { padding: 56px 0 8px; }
 .dm .walk-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px 56px; align-items: end; margin-bottom: 26px; }

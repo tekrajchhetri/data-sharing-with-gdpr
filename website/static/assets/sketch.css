@@ -1,0 +1,80 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Courier+Prime:wght@400;700&display=swap");
+/* Hand-drawn flow figures shared by the interactive demos (markup from sketch.js).
+   Colours come from site.css. Everything is namespaced sk- so it cannot clash with site.css or a demo. */
+.sk-fig { --sk-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive; --sk-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sk-typed: "Courier Prime", "Courier New", Courier, monospace; --sk-red: #8f3b2b;
+  margin: 0 0 24px; background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 16px 20px 22px;
+  background-image: radial-gradient(circle, #e7dfcf 1px, transparent 1.2px); background-size: 22px 22px; line-height: 1.6; }
+.sk-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sk-fig-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 8px; }
+.sk-fig figcaption { font-size: 14px; color: var(--text); }
+.sk-fig figcaption b { font-family: var(--display); font-size: 21px; font-weight: 500; color: var(--ink); margin-right: 8px; }
+.sk-play { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius); height: 42px; padding: 0 18px; font: 500 14px/1 var(--sans); cursor: pointer; transition: border-color .15s; }
+.sk-play:hover { border-color: var(--ink); }
+.sk-play[disabled] { opacity: .55; cursor: progress; }
+
+.sk-lane { position: relative; padding: 34px 16px 18px; margin-top: 8px; }
+.sk-lane-label { position: absolute; top: 4px; left: 16px; font-family: var(--sk-hand); font-size: 20px; line-height: 1; color: var(--muted); }
+.sk-dashed::before { content: ""; position: absolute; inset: 0; border: 1.6px dashed var(--ink-3); border-radius: 8px; filter: url(#sk-sketch); pointer-events: none; }
+.sk-flow { display: flex; flex-wrap: wrap; align-items: center; row-gap: 18px; }
+
+/* boxes */
+.sk-box { position: relative; width: 164px; padding: 9px 12px 10px; background: #fff; display: grid; gap: 2px; align-content: start;
+  transform: rotate(var(--tilt, 0deg)); box-shadow: 4px 5px 0 -1px var(--line-strong); border-radius: 4px; transition: opacity .35s, transform .35s, box-shadow .35s; }
+.sk-box::before { content: ""; position: absolute; inset: -1px; border: 1.7px solid var(--ink); border-radius: 5px; filter: url(#sk-sketch); pointer-events: none; }
+.sk-box.sk-wide { width: 236px; }
+.sk-keys { background: #e4ecf1; }
+.sk-data { background: #f6ebcd; }
+.sk-out  { background: #dfeadb; }
+.sk-drop { background: #f6e3df; }
+.sk-drop::before { border-style: dashed; border-color: var(--sk-red); }
+.sk-title { font-family: var(--sk-hand); font-size: 21px; font-weight: 600; line-height: 1; color: var(--ink); }
+.sk-note { font-size: 9.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); }
+.sk-drop .sk-note { color: var(--sk-red); }
+.sk-val { margin-top: 4px; font-family: var(--sk-mono); font-size: 11px; line-height: 1.45; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; min-height: 2.9em; }
+.sk-val.sk-text { font-family: var(--sk-typed); font-size: 13px; }
+.sk-drop .sk-val { color: var(--sk-red); text-decoration: line-through; text-decoration-thickness: 1px; }
+.sk-meta { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.sk-bar { display: block; height: 5px; background: #0000000d; border-radius: 3px; overflow: hidden; }
+.sk-bar i { display: block; height: 100%; background: var(--brass-2); border-radius: 3px; }
+.sk-drop .sk-bar i { background: var(--sk-red); opacity: .55; }
+
+/* arrows */
+.sk-arrow { width: 112px; display: grid; justify-items: center; gap: 1px; padding: 0 4px; text-align: center; transition: opacity .35s; }
+.sk-algo { font-family: var(--sk-hand); font-size: 17px; font-weight: 600; line-height: 1; color: var(--sk-red); border: 1.4px solid var(--sk-red); border-radius: 4px; padding: 2px 7px 3px; background: #fbefec; transform: rotate(-2deg); }
+.sk-how { font-size: 9.5px; color: var(--muted); letter-spacing: .02em; margin-top: 3px; }
+.sk-line { width: 100%; height: 22px; overflow: visible; }
+.sk-line path, .sk-handoff path { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sk-discard .sk-line path { stroke: var(--sk-red); }
+.sk-discard .sk-shaft { stroke-dasharray: 6 5; }
+.sk-label { font-family: var(--sk-hand); font-size: 16px; line-height: 1; color: var(--ink); }
+.sk-discard .sk-label { color: var(--sk-red); }
+.sk-key { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-family: var(--sk-mono); font-size: 10px; color: var(--brass); }
+.sk-ico { width: 16px; height: 10px; }
+.sk-ico circle, .sk-ico path { fill: none; stroke: var(--brass); stroke-width: 1.5; stroke-linecap: round; }
+.sk-handoff { display: flex; align-items: center; gap: 10px; margin: 6px 0 0 calc(100% - 210px); font-family: var(--sk-hand); font-size: 18px; line-height: 1.2; color: var(--muted); transition: opacity .35s; }
+.sk-handoff svg { width: 22px; height: 38px; flex: none; }
+
+/* playing: steps not yet reached are faint; the current one is lifted, and its arrow is drawn */
+.sk-playing .sk-node { opacity: .18; }
+.sk-playing .sk-node.sk-lit { opacity: 1; }
+.sk-box.sk-now { transform: rotate(0deg) translateY(-4px) scale(1.04); box-shadow: 6px 9px 0 -1px var(--brass-2); }
+.sk-arrow.sk-now:not(.sk-discard) .sk-shaft, .sk-handoff.sk-now .sk-shaft { stroke-dasharray: 100; animation: sk-draw .6s ease-out both; }
+.sk-arrow.sk-now .sk-head, .sk-handoff.sk-now .sk-head { animation: sk-pop .6s ease-out both; }
+.sk-arrow.sk-now .sk-key { animation: sk-drop .6s ease-out both; }
+@keyframes sk-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes sk-pop { 0%, 70% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes sk-drop { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sk-fig *, .sk-fig *::before { animation: none !important; transition: none !important; } }
+
+/* narrow screens: the flow runs downwards */
+@media (max-width: 700px) {
+  .sk-fig { padding: 14px 12px 18px; }
+  .sk-lane { padding: 34px 10px 14px; }
+  .sk-flow { flex-direction: column; align-items: stretch; row-gap: 6px; }
+  .sk-box, .sk-box.sk-wide { width: auto; }
+  .sk-arrow { width: auto; grid-template-columns: auto auto; grid-template-areas: "line algo" "line how" "line label" "line key"; justify-content: start; justify-items: start; column-gap: 12px; padding: 4px 0 4px 34px; text-align: left; }
+  .sk-arrow .sk-line { grid-area: line; width: 54px; height: 74px; transform: rotate(90deg); }
+  .sk-algo { grid-area: algo; } .sk-how { grid-area: how; } .sk-label { grid-area: label; } .sk-key { grid-area: key; }
+  .sk-handoff { margin-left: 30px; }
+}

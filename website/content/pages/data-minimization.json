@@ -14,6 +14,9 @@
     }
   ],
   "body": "data-minimization.html",
-  "style": "data_minimization.css",
+  "style": [
+    "../assets/sketch.css",
+    "data_minimization.css"
+  ],
   "script": "data_minimization.js"
 }

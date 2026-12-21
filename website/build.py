@@ -22,6 +22,15 @@ data = json.loads((ROOT / 'content/site.json').read_text())
 shutil.rmtree(SITE, ignore_errors=True)
 shutil.copytree(ROOT / 'static', SITE)
 
+# Version relative imports between scripts by content, like the <script> and <link> tags below.
+for script in SITE.rglob('*.js'):
+    source = script.read_text()
+    versioned = re.sub(r'(from\s+["\'])(\.{1,2}/[^"\'?#]+\.js)(["\'])',
+                       lambda m: m.group(1) + m.group(2) + '?v=' + hashlib.sha256(script.parent.joinpath(m.group(2)).resolve().read_bytes()).hexdigest()[:10] + m.group(3),
+                       source)
+    if versioned != source:
+        script.write_text(versioned)
+
 
 def e(value):
     return escape(str(value), quote=True)
@@ -225,7 +234,9 @@ def app(p, root):
                     + (f'<span class="dm-engine" id="{e(f["note_id"])}">{e(f["note"])}</span>' if f.get('note_id') else '') + '</div>'
                     for f in p.get('facts', []))
     body = (ROOT / 'content/pages' / p['body']).read_text()
-    return page_hero(p, root, facts) + f'<link rel="stylesheet" href="{e(p["style"])}">' + body
+    styles = p['style'] if isinstance(p['style'], list) else [p['style']]
+    links = ''.join(f'<link rel="stylesheet" href="{e(href)}">' for href in styles)
+    return page_hero(p, root, facts) + links + body
 
 
 for source in sorted((ROOT / 'content/pages').glob('*.json')):

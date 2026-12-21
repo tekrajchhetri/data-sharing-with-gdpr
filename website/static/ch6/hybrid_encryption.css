@@ -60,6 +60,10 @@
 .he .tally b { display: block; font-family: var(--display); font-weight: 500; font-size: 40px; font-variant-numeric: lining-nums tabular-nums; line-height: 1; color: var(--ink); }
 .he .tally span { display: block; margin-top: 6px; font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; line-height: 1.4; }
 
+/* ---------- figures (boxes and arrows come from assets/sketch.css) ---------- */
+.he .figs { padding: 56px 0 0; }
+.he .figs .walk-head { margin-bottom: 22px; }
+
 /* ---------- walkthrough ---------- */
 .he .walk { padding: 56px 0 8px; }
 .he .walk-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px 56px; align-items: end; margin-bottom: 26px; }

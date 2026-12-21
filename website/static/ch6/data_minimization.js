@@ -1,3 +1,5 @@
+import { box, arrow, lane, handoff, resetTilt, settle, wirePlayButtons } from "../assets/sketch.js";
+
 // ----------------------------------------------------------------------------
 // Purposes: what each type of request needs (the necessity matrix)
 // ----------------------------------------------------------------------------
@@ -188,7 +190,44 @@ function renderWalkthrough(result) {
     `Collection record: ${fieldRows.length - droppedFields} of ${fieldRows.length} form fields stored; ${result.kept} of ${spans.length} identifiers in the message stored; ` +
     `${droppedFields + droppedSpans} items not collected. The stored record is still personal data. Minimization reduces how much is held; it does not anonymize.`;
 }
-function render(result, live) { renderRegister(result, live); renderWalkthrough(result); }
+// Figure: the intake filter as a flow, drawn with the values of this submission.
+const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
+const lines = (rows, fmt, empty) => (rows.length ? rows.map(fmt).join("\n") : empty);
+function renderFigure(result) {
+  const { rule, spans, fieldRows, storedFields, message } = result;
+  const kept = fieldRows.filter((r) => r.keep), dropped = fieldRows.filter((r) => !r.keep);
+  const keptSpans = spans.filter((s) => s.keep), droppedSpans = spans.filter((s) => !s.keep);
+  const nf = fieldRows.length || 1, ns = spans.length || 1;
+  const field = (r) => `${r.label}: ${r.value}`;
+  const ident = (s) => `${typeName(s.label)}: ${s.text}`;
+  const placeholders = markup(message, spans, (s) => (s.keep ? s.text : `[${s.label}]`)).replace(/<[^>]+>/g, "");
+  const stored = new DOMParser().parseFromString(placeholders, "text/html").documentElement.textContent;
+  resetTilt(0);
+  let html = lane("Form fields", false,
+    box({ kind: "data", wide: true, title: "Form fields", note: "as submitted", value: lines(fieldRows, field, "none"), pool: "text", meta: `${fieldRows.length} fields`, pct: 100 }) +
+    arrow({ algo: "Necessity test", how: `purpose: ${rule.label}`, label: "needed for the purpose?" }) +
+    box({ kind: "out", wide: true, title: "Kept fields", note: "collected", value: lines(kept, field, "none"), pool: "text", meta: `${kept.length} of ${fieldRows.length} fields`, pct: (kept.length / nf) * 100 }) +
+    arrow({ label: "not needed", discard: true }) +
+    box({ kind: "drop", title: "Not collected", note: "discarded", value: lines(dropped, (r) => r.label, "nothing"), pool: "text", meta: `${dropped.length} fields`, pct: (dropped.length / nf) * 100 }));
+  html += lane("Free-text message", true,
+    box({ kind: "data", wide: true, title: "Message", note: "as typed", value: clip(message, 240) || "(empty)", pool: "text", meta: `${message.length} characters` }) +
+    arrow({ algo: "Privacy Filter", how: "openai/privacy-filter", label: "mark identifiers" }) +
+    box({ kind: "cipher", wide: true, title: "Identifiers found", note: "by type", value: lines(spans, ident, "none"), pool: "text", meta: `${spans.length} identifiers`, pct: 100 }) +
+    arrow({ algo: "Purpose rule", how: `needed: ${rule.text.length ? rule.text.map((c) => CATEGORY[c]).join(", ") : "none"}`, label: "keep or replace" }) +
+    box({ kind: "out", wide: true, title: "Stored message", note: "minimized", value: clip(stored, 240) || "(empty)", pool: "text", meta: `${keptSpans.length} of ${spans.length} identifiers kept`, pct: (keptSpans.length / ns) * 100 }) +
+    arrow({ label: "replaced", discard: true }) +
+    box({ kind: "drop", title: "Not collected", note: "discarded", value: lines(droppedSpans, (s) => s.text, "nothing"), pool: "text", meta: `${droppedSpans.length} identifiers`, pct: (droppedSpans.length / ns) * 100 }));
+  html += handoff("written to the store");
+  const total = fieldRows.length + spans.length || 1, storedCount = storedFields.length - 1 + keptSpans.length;
+  html += lane("After intake", false,
+    box({ kind: "out", wide: true, title: "Register entry", note: "stored", value: lines(storedFields, (f) => `${f.label}: ${f.value}`, "") + `\nMessage: ${keptSpans.length} identifier${keptSpans.length === 1 ? "" : "s"} kept`, pool: "text", meta: `${storedCount} of ${total} items`, pct: (storedCount / total) * 100 }) +
+    arrow({ label: "discarded after intake", discard: true }) +
+    box({ kind: "drop", wide: true, title: "Submission as typed", note: "held in memory only", value: `${dropped.length + droppedSpans.length} items not collected`, pool: "text", meta: "no copy is kept" }));
+  $("fig-intake-body").innerHTML = html;
+  settle($("fig-intake"));
+}
+function render(result, live) { renderRegister(result, live); renderWalkthrough(result); renderFigure(result); }
+wirePlayButtons();
 function fill(key) {
   const ex = EXAMPLES[key];
   document.querySelector(`input[name="ticket_type"][value="${ex.type}"]`).checked = true;
